@@ -120,7 +120,7 @@ class MaxTransientObjectsExceeded(Exception):
     StringKeyedHomogeneousItemContainer,
     TransientItemContainer,
 )
-class TransientObjectContainer(SimpleItem):
+class TransientObjectContainer():
     """ Object which contains items that are automatically flushed
     after a period of inactivity """
 
