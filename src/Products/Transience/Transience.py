@@ -848,15 +848,7 @@ class TransientObjectContainer(SimpleItem):
         if not callback:
             return None
         if isinstance(callback, str):
-            try:
-                method = self.unrestrictedTraverse(callback)
-            except (KeyError, AttributeError):
-                path = self.getPhysicalPath()
-                err = 'No such onAdd/onDelete method %s referenced via %s'
-                LOG.warning(
-                    err, callback, '/'.join(path), exc_info=sys.exc_info(),
-                )
-                return
+            pass
         else:
             method = callback
         return method
