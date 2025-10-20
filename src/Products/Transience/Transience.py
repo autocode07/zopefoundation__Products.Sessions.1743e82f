@@ -641,7 +641,6 @@ class TransientObjectContainer(SimpleItem):
             _assert(start_finalize <= key)
             _assert(key <= max_ts)
             STRICT and _assert(key in self._data)
-            values = list(self._data[key].values())
             DEBUG and TLOG('_do_finalize_work: values to notify from ts %s '
                            'are %r' % (key, values))
 
