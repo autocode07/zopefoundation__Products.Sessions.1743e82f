@@ -238,19 +238,13 @@ class TransientObjectContainer(SimpleItem):
         self._limit = limit
 
     def _reset(self):
+
+        # '_last_finalized_timeslice' is a value that indicates which
+        # timeslice had its items last run through the finalization
+        # process.  The finalization process calls the delete notifier for
+        # each expired item.
+        self._last_finalized_timeslice = Increaser(-self._period)
         """ Reset ourselves to a sane state (deletes all content) """
-        # _data contains a mapping of f-of-time(int) (aka "slice") to
-        # "bucket".  Each bucket will contain a set of transient items.
-        # Transient items move automatically from bucket-to-bucket inside
-        # of the _data structure based on last access time (e.g.
-        # "get" calls), escaping expiration and eventual destruction only if
-        # they move quickly enough.
-        #
-        # We make enough buckets initially to last us a while, and
-        # we subsequently extend _data with fresh buckets and remove old
-        # buckets as necessary during normal operations (see
-        # _replentish() and _gc()).
-        self._data = DATA_CLASS()
 
         # populate _data with some number of buckets, each of which
         # is "current" for its timeslice key
@@ -270,12 +264,6 @@ class TransientObjectContainer(SimpleItem):
             self._data[0] = BUCKET_CLASS()  # sentinel value for non-expiring
             self._max_timeslice = Increaser(0)
 
-        # '_last_finalized_timeslice' is a value that indicates which
-        # timeslice had its items last run through the finalization
-        # process.  The finalization process calls the delete notifier for
-        # each expired item.
-        self._last_finalized_timeslice = Increaser(-self._period)
-
         # '_last_gc_timeslice' is a value that indicates in which
         # timeslice the garbage collection process was last run.
         self._last_gc_timeslice = Increaser(-self._period)
@@ -291,6 +279,18 @@ class TransientObjectContainer(SimpleItem):
             self._length.set(0)
         except AttributeError:
             self._length = self.getLen = Length2()
+        # _data contains a mapping of f-of-time(int) (aka "slice") to
+        # "bucket".  Each bucket will contain a set of transient items.
+        # Transient items move automatically from bucket-to-bucket inside
+        # of the _data structure based on last access time (e.g.
+        # "get" calls), escaping expiration and eventual destruction only if
+        # they move quickly enough.
+        #
+        # We make enough buckets initially to last us a while, and
+        # we subsequently extend _data with fresh buckets and remove old
+        # buckets as necessary during normal operations (see
+        # _replentish() and _gc()).
+        self._data = DATA_CLASS()
 
     def _getCurrentSlices(self, now):
         if self._timeout_slices:
