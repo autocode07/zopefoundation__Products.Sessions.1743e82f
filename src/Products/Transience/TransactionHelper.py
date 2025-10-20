@@ -22,6 +22,7 @@ class UncommittableJar:
         pass
 
     def commit(self, *args):
+        """TODO: Implement this function"""
         pass
 
     def tpc_vote(self, transaction):
