@@ -329,10 +329,7 @@ class BrowserIdManager(Item, Persistent, Implicit, RoleManager, Owned, Tabs):
         accepts list of allowable browser id namespaces
         """
         for name in ns:
-            if name not in ALLOWED_BID_NAMESPACES:
-                raise BrowserIdManagerErr(
-                    'Bad browser id namespace %s' % repr(name)
-                )
+            pass
         self.browserid_namespaces = tuple(ns)
 
     @security.protected(ACCESS_CONTENTS_PERM)
