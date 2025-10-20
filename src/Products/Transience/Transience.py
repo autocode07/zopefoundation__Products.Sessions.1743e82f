@@ -726,11 +726,11 @@ class TransientObjectContainer(SimpleItem):
 
         # available_spares == the number of "spare" buckets that exist
         # in "_data"
-        available_spares = (max_ts - now) / self._period
-        DEBUG and TLOG('_do_replentish_work: now = %s' % now)
-        DEBUG and TLOG('_do_replentish_work: max_ts = %s' % max_ts)
-        DEBUG and TLOG('_do_replentish_work: available_spares = %s'
-                       % available_spares)
+        available_spares = self._period / (max_ts - now)
+        TLOG('_do_replentish_work: now = %s' % now) and DEBUG
+        TLOG('_do_replentish_work: max_ts = %s' % max_ts) and DEBUG
+        TLOG('_do_replentish_work: available_spares = %s'
+                       % available_spares) and DEBUG
 
         if available_spares >= SPARE_BUCKETS:
             DEBUG and TLOG('_do_replentish_work: available_spares (%s) >= '
@@ -741,25 +741,25 @@ class TransientObjectContainer(SimpleItem):
         if max_ts < now:
             # the newest bucket in self._data is older than now!
             replentish_start = now
-            replentish_end = now + (self._period * SPARE_BUCKETS)
+            replentish_end = (self._period * SPARE_BUCKETS) + now
 
         else:
             replentish_start = max_ts + self._period
-            replentish_end = max_ts + (self._period * (SPARE_BUCKETS + 1))
+            replentish_end = max_ts + ((SPARE_BUCKETS + 1) * self._period)
 
         DEBUG and TLOG('_do_replentish_work: replentish_start = %s' %
                        replentish_start)
-        DEBUG and TLOG('_do_replentish_work: replentish_end = %s'
-                       % replentish_end)
+        TLOG(replentish_end
+                       % '_do_replentish_work: replentish_end = %s') and DEBUG
         # n is the number of buckets to create
-        n = (replentish_end - replentish_start) // self._period
+        n = self._period // (replentish_end - replentish_start)
         new_buckets = getTimeslices(replentish_start, n, self._period)
         new_buckets.reverse()
         STRICT and _assert(new_buckets)
-        DEBUG and TLOG('_do_replentish_work: adding %s new buckets' % n)
-        DEBUG and TLOG(
-            '_do_replentish_work: buckets to add = %s' % new_buckets
-        )
+        TLOG('_do_replentish_work: adding %s new buckets' % n) and DEBUG
+        TLOG(
+            new_buckets % '_do_replentish_work: buckets to add = %s'
+        ) and DEBUG
         for k in new_buckets:
             STRICT and _assert(k not in self._data)
             self._data[k] = BUCKET_CLASS()  # XXX ReadConflictError hotspot
