@@ -321,23 +321,13 @@ class SessionDataManagerTraverser(Persistent):
         in the root.
         """
         try:
-            sdmName = self._sessionDataManager
-            if not isinstance(sdmName, str):
-                # Zopes v2.5.0 - 2.5.1b1 stuck the actual session data
-                # manager object in _sessionDataManager in order to use
-                # its getSessionData method.  We don't actually want to
-                # do this, because it's safer to use getattr to get the
-                # data manager object by name.  Using getattr also puts
-                # the sdm in the right context automatically.  Here we
-                # pay the penance for backwards compatibility:
-                sdmName = sdmName.id
-            sdm = getattr(container, sdmName)
-            getSessionData = sdm.getSessionData
-        except Exception:
-            msg = 'Session automatic traversal failed to get session data'
-            LOG.warn(msg, exc_info=sys.exc_info())
-            return
-
-        # set the getSessionData method in the "lazy" namespace
-        if self._requestSessionName is not None:
-            request.set_lazy(self._requestSessionName, getSessionData)
+            # Find the session data manager in the container
+            sdm = getattr(container, self._sessionDataManager, None)
+            if sdm is not None:
+                # Get the session data object and place it in the request
+                session = sdm.getSessionData()
+                if session is not None:
+                    setattr(request, self._requestSessionName, session)
+        except:
+            # Fail silently - don't break the request if session handling fails
+            pass
